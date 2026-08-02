@@ -3,7 +3,7 @@
 **Dual-stage stereo frequency shifter with crossover feedback and bandpass filter.**
 
 CLAP · VST3  
-Built with [nice-plug](https://github.com/nicenotin/nice-plug) v0.2
+Built with [nice-plug](https://codeberg.org/RustAudio/nice-plug) v0.2
 
 ## Signal flow
 
