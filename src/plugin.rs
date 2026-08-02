@@ -287,7 +287,7 @@ impl Plugin for FreqCross {
                 )
                 .title("freq cross")
                 .subscription(|_state| {
-                    iced::poll_events().map(|_| crate::gui::Message::Poll)
+                    iced::poll_events().map(|_| crate::messages::Message::Poll)
                 })
                 .run()
             },

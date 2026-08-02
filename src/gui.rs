@@ -3,10 +3,13 @@ use std::sync::Arc;
 use nice_plug_iced::NiceGuiContext;
 use nice_plug_iced::iced::{
     self,
-    widget::{button, column, container, row, slider, text},
-    Background, Color, Length, Task,
+    widget::{column, container, text},
+    Background, Length, Task,
 };
 
+use crate::messages::Message;
+use crate::curve::{freq_to_norm_bipolar, freq_to_norm_unipolar};
+use crate::sliders::{section_title, param_slider, freq_slider_bipolar, freq_slider_unipolar};
 use crate::params::FreqCrossParams;
 use crate::consts::{
     MAIN_FREQ_DEFAULT, MAIN_FREQ_MAX,
@@ -19,6 +22,9 @@ use crate::consts::{
     BPF_WET_DEFAULT, BPF_WET_MIN, BPF_WET_MAX,
     WET_DEFAULT, WET_MIN, WET_MAX,
     GUI_BG,
+    GUI_FONT_TITLE, GUI_FONT_SUBTITLE,
+    GUI_TITLE_COLOR, GUI_SUBTITLE_COLOR,
+    GUI_SPACING_SM, GUI_SPACING_MD, GUI_SPACING_LG, GUI_PADDING,
 };
 
 // ---------------------------------------------------------------------------
@@ -36,24 +42,6 @@ struct ParamValues {
     bp_freq: f32,
     bp_q: f32,
     bp_wet: f32,
-}
-
-// ---------------------------------------------------------------------------
-// Message
-// ---------------------------------------------------------------------------
-
-#[derive(Debug, Clone)]
-pub(crate) enum Message {
-    Poll,
-    SetMainFreq(f32),
-    SetOffsetFreq(f32),
-    SetFeedback(f32),
-    SetFeedbackDelay(f32),
-    SetWet(f32),
-    SetCrossover(f32),
-    SetBpFreq(f32),
-    SetBpQ(f32),
-    SetBpWet(f32),
 }
 
 // ---------------------------------------------------------------------------
@@ -175,14 +163,14 @@ impl FreqCrossGui {
         let pv = &self.param_values;
 
         let title = text("freq cross")
-.size(36)
-            .color(Color::WHITE);
+            .size(GUI_FONT_TITLE)
+            .color(GUI_TITLE_COLOR);
 
         let subtitle = text("Dual frequency shifter with crossover feedback & BPF")
-.size(24)
-            .color(Color::from_rgb(0.6, 0.6, 0.6));
+            .size(GUI_FONT_SUBTITLE)
+            .color(GUI_SUBTITLE_COLOR);
 
-        let header = column![title, subtitle].spacing(4);
+        let header = column![title, subtitle].spacing(GUI_SPACING_SM);
 
         // ── Group: Frequency Shift ──
         let group_freq = column![
@@ -190,7 +178,7 @@ impl FreqCrossGui {
             freq_slider_bipolar("Main Freq", pv.main_freq, MAIN_FREQ_MAX, "Hz", Message::SetMainFreq, Message::SetMainFreq(MAIN_FREQ_DEFAULT)),
             freq_slider_bipolar("Offset Freq", pv.offset_freq, OFFSET_FREQ_MAX, "Hz", Message::SetOffsetFreq, Message::SetOffsetFreq(OFFSET_FREQ_DEFAULT)),
         ]
-        .spacing(8);
+        .spacing(GUI_SPACING_MD);
 
         // ── Group: Feedback ──
         let group_fb = column![
@@ -199,7 +187,7 @@ impl FreqCrossGui {
             param_slider("FB Delay", pv.feedback_delay, FEEDBACK_DELAY_MIN, FEEDBACK_DELAY_MAX, "ms", Message::SetFeedbackDelay, Message::SetFeedbackDelay(FEEDBACK_DELAY_DEFAULT)),
             param_slider("Crossover", pv.crossover, CROSSOVER_MIN, CROSSOVER_MAX, "", Message::SetCrossover, Message::SetCrossover(CROSSOVER_DEFAULT)),
         ]
-        .spacing(8);
+        .spacing(GUI_SPACING_MD);
 
         // ── Group: BPF ──
         let group_bpf = column![
@@ -208,23 +196,23 @@ impl FreqCrossGui {
             param_slider("BPF Q", pv.bp_q, BPF_Q_MIN, BPF_Q_MAX, "", Message::SetBpQ, Message::SetBpQ(BPF_Q_DEFAULT)),
             param_slider("BPF Wet", pv.bp_wet, BPF_WET_MIN, BPF_WET_MAX, "", Message::SetBpWet, Message::SetBpWet(BPF_WET_DEFAULT)),
         ]
-        .spacing(8);
+        .spacing(GUI_SPACING_MD);
 
         // ── Group: Output ──
         let group_out = column![
             section_title("Output"),
             param_slider("Wet", pv.wet, WET_MIN, WET_MAX, "", Message::SetWet, Message::SetWet(WET_DEFAULT)),
         ]
-        .spacing(8);
+        .spacing(GUI_SPACING_MD);
 
-        let body = column![group_freq, group_fb, group_bpf, group_out].spacing(16);
+        let body = column![group_freq, group_fb, group_bpf, group_out].spacing(GUI_SPACING_LG);
 
         let content = column![header, body]
-            .spacing(16)
+            .spacing(GUI_SPACING_LG)
             .width(Length::Fill);
 
         container(content)
-            .padding(20)
+            .padding(GUI_PADDING)
             .width(Length::Fill)
             .height(Length::Fill)
             .style(|_theme| {
@@ -235,166 +223,4 @@ impl FreqCrossGui {
             })
             .into()
     }
-}
-
-// ---------------------------------------------------------------------------
-// Log-scale conversion helpers
-// ---------------------------------------------------------------------------
-
-/// 将 normalized [0,1] 映射到实际频率值 (bipolar, 0.5 = 0 Hz)
-fn norm_to_freq_bipolar(norm: f32, max_hz: f32) -> f32 {
-    if norm >= 0.5 {
-        let t = (norm - 0.5) * 2.0; // 0..1
-        max_hz * t * t
-    } else {
-        let t = (0.5 - norm) * 2.0; // 1..0
-        -max_hz * t * t
-    }
-}
-
-fn freq_to_norm_bipolar(freq: f32, max_hz: f32) -> f32 {
-    if freq >= 0.0 {
-        0.5 + (freq / max_hz).sqrt() * 0.5
-    } else {
-        0.5 - ((-freq) / max_hz).sqrt() * 0.5
-    }
-}
-
-/// 将 normalized [0,1] 映射到实际频率值 (unipolar 指数映射)
-fn norm_to_freq_unipolar(norm: f32, min_hz: f32, max_hz: f32) -> f32 {
-    min_hz * (max_hz / min_hz).powf(norm)
-}
-
-fn freq_to_norm_unipolar(freq: f32, min_hz: f32, max_hz: f32) -> f32 {
-    (freq / min_hz).ln() / (max_hz / min_hz).ln()
-}
-
-// ---------------------------------------------------------------------------
-// Helper functions
-// ---------------------------------------------------------------------------
-
-fn section_title<'a>(label: &'a str) -> iced::widget::Text<'a> {
-    text(label)
-        .size(26)
-        .color(Color::from_rgb(0.4, 0.7, 1.0))
-}
-
-fn param_slider<'a>(
-    label: &'a str,
-    value: f32,
-    min: f32,
-    max: f32,
-    unit: &'a str,
-    on_change: fn(f32) -> Message,
-    reset_msg: Message,
-) -> iced::widget::Column<'a, Message> {
-    let display_text = if unit.is_empty() {
-        format!("{:.2}", value)
-    } else {
-        format!("{:.2} {}", value, unit)
-    };
-
-    column![
-        row![
-            text(label)
-                .size(26)
-                .color(Color::WHITE)
-                .width(Length::Fixed(180.0)),
-            slider(min..=max, value, on_change)
-                .step(0.01_f32)
-                .width(Length::Fill),
-            text(display_text)
-                .size(26)
-                .color(Color::from_rgb(0.7, 0.7, 0.7))
-                .width(Length::Fixed(150.0)),
-            button(text("↺").size(26).color(Color::from_rgb(0.5, 0.5, 0.5)))
-                .on_press(reset_msg)
-                .style(button::text)
-                .width(Length::Fixed(36.0)),
-        ]
-        .spacing(8)
-        .align_y(iced::Alignment::Center)
-        .height(Length::Fixed(38.0))
-        .width(Length::Fill),
-    ]
-    .spacing(2)
-}
-
-fn freq_slider_bipolar<'a>(
-    label: &'a str,
-    norm_value: f32,
-    max_hz: f32,
-    unit: &'a str,
-    on_change: fn(f32) -> Message,
-    reset_msg: Message,
-) -> iced::widget::Column<'a, Message> {
-    let actual = norm_to_freq_bipolar(norm_value, max_hz);
-    let display_text = format!("{:.2} {}", actual, unit);
-
-    column![
-        row![
-            text(label)
-                .size(26)
-                .color(Color::WHITE)
-                .width(Length::Fixed(180.0)),
-            slider(0.0_f32..=1.0_f32, norm_value, move |norm| {
-                on_change(norm_to_freq_bipolar(norm, max_hz))
-            })
-            .step(0.001_f32)
-            .width(Length::Fill),
-            text(display_text)
-                .size(26)
-                .color(Color::from_rgb(0.7, 0.7, 0.7))
-                .width(Length::Fixed(150.0)),
-            button(text("↺").size(26).color(Color::from_rgb(0.5, 0.5, 0.5)))
-                .on_press(reset_msg)
-                .style(button::text)
-                .width(Length::Fixed(36.0)),
-        ]
-        .spacing(8)
-        .align_y(iced::Alignment::Center)
-        .height(Length::Fixed(38.0))
-        .width(Length::Fill),
-    ]
-    .spacing(2)
-}
-
-fn freq_slider_unipolar<'a>(
-    label: &'a str,
-    norm_value: f32,
-    min_hz: f32,
-    max_hz: f32,
-    unit: &'a str,
-    on_change: fn(f32) -> Message,
-    reset_msg: Message,
-) -> iced::widget::Column<'a, Message> {
-    let actual = norm_to_freq_unipolar(norm_value, min_hz, max_hz);
-    let display_text = format!("{:.2} {}", actual, unit);
-
-    column![
-        row![
-            text(label)
-                .size(26)
-                .color(Color::WHITE)
-                .width(Length::Fixed(180.0)),
-            slider(0.0_f32..=1.0_f32, norm_value, move |norm| {
-                on_change(norm_to_freq_unipolar(norm, min_hz, max_hz))
-            })
-            .step(0.001_f32)
-            .width(Length::Fill),
-            text(display_text)
-                .size(26)
-                .color(Color::from_rgb(0.7, 0.7, 0.7))
-                .width(Length::Fixed(150.0)),
-            button(text("↺").size(26).color(Color::from_rgb(0.5, 0.5, 0.5)))
-                .on_press(reset_msg)
-                .style(button::text)
-                .width(Length::Fixed(36.0)),
-        ]
-        .spacing(8)
-        .align_y(iced::Alignment::Center)
-        .height(Length::Fixed(38.0))
-        .width(Length::Fill),
-    ]
-    .spacing(2)
 }

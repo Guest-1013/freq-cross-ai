@@ -1,6 +1,9 @@
 mod consts;
 mod dsp;
 mod params;
+mod messages;
+mod curve;
+mod sliders;
 mod plugin;
 mod gui;
 

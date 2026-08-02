@@ -10,6 +10,7 @@ use crate::consts::{
     BPF_Q_MIN, BPF_Q_MAX, BPF_Q_DEFAULT,
     BPF_WET_MIN, BPF_WET_MAX, BPF_WET_DEFAULT,
     WET_MIN, WET_MAX, WET_DEFAULT,
+    SMOOTHING_MS,
 };
 
 #[derive(Params)]
@@ -50,7 +51,7 @@ impl Default for FreqCrossParams {
                 MAIN_FREQ_DEFAULT,
                 FloatRange::Linear { min: MAIN_FREQ_MIN, max: MAIN_FREQ_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0))
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS))
             .with_unit(" Hz"),
 
             offset_freq: FloatParam::new(
@@ -58,7 +59,7 @@ impl Default for FreqCrossParams {
                 OFFSET_FREQ_DEFAULT,
                 FloatRange::Linear { min: OFFSET_FREQ_MIN, max: OFFSET_FREQ_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0))
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS))
             .with_unit(" Hz"),
 
             feedback: FloatParam::new(
@@ -66,14 +67,14 @@ impl Default for FreqCrossParams {
                 FEEDBACK_DEFAULT,
                 FloatRange::Linear { min: FEEDBACK_MIN, max: FEEDBACK_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0)),
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS)),
 
             feedback_delay: FloatParam::new(
                 "feedback delay",
                 FEEDBACK_DELAY_DEFAULT,
                 FloatRange::Linear { min: FEEDBACK_DELAY_MIN, max: FEEDBACK_DELAY_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0))
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS))
             .with_unit(" ms"),
 
             wet: FloatParam::new(
@@ -81,21 +82,21 @@ impl Default for FreqCrossParams {
                 WET_DEFAULT,
                 FloatRange::Linear { min: WET_MIN, max: WET_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0)),
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS)),
 
             crossover: FloatParam::new(
                 "crossover",
                 CROSSOVER_DEFAULT,
                 FloatRange::Linear { min: CROSSOVER_MIN, max: CROSSOVER_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0)),
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS)),
 
             bp_freq: FloatParam::new(
                 "BPF freq",
                 BPF_FREQ_DEFAULT,
                 FloatRange::Linear { min: BPF_FREQ_MIN, max: BPF_FREQ_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0))
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS))
             .with_unit(" Hz"),
 
             bp_q: FloatParam::new(
@@ -103,14 +104,14 @@ impl Default for FreqCrossParams {
                 BPF_Q_DEFAULT,
                 FloatRange::Linear { min: BPF_Q_MIN, max: BPF_Q_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0)),
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS)),
 
             bp_wet: FloatParam::new(
                 "BPF wet",
                 BPF_WET_DEFAULT,
                 FloatRange::Linear { min: BPF_WET_MIN, max: BPF_WET_MAX },
             )
-            .with_smoother(SmoothingStyle::Linear(2.0)),
+            .with_smoother(SmoothingStyle::Linear(SMOOTHING_MS)),
         }
     }
 }
