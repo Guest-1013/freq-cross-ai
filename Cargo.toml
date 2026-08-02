@@ -1,0 +1,13 @@
+[package]
+name = "freq-cross"
+version = "0.1.0"
+edition = "2021"
+license = "ISC"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+nice-plug = "0.2"
+nice-plug-iced = { version = "0.2", features = ["canvas"] }
+serde = { version = "1", features = ["derive"] }
