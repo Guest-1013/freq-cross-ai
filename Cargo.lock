@@ -611,7 +611,7 @@ checksum = "8878864ba14bb86e818a412bfd6f18f9eabd4ec0f008a28e8f7eb61db532fcf9"
 
 [[package]]
 name = "freq-cross"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nice-plug",
  "nice-plug-iced",

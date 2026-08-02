@@ -40,7 +40,7 @@ pub(crate) const MAX_SAMPLE_RATE: f32 = 192000.0;
 
 // ── GUI ──
 pub(crate) const WINDOW_WIDTH: f32 = 700.0;
-pub(crate) const WINDOW_HEIGHT: f32 = 800.0;
+pub(crate) const WINDOW_HEIGHT: f32 = 845.0;
 
 use nice_plug_iced::iced::Color;
 pub(crate) const GUI_BG: Color = Color { r: 0.22, g: 0.22, b: 0.24, a: 1.0 };
@@ -70,6 +70,8 @@ pub(crate) const GUI_SECTION_COLOR: Color = Color { r: 0.4, g: 0.7, b: 1.0, a: 1
 pub(crate) const GUI_LABEL_COLOR: Color = Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 };
 pub(crate) const GUI_DISPLAY_COLOR: Color = Color { r: 0.7, g: 0.7, b: 0.7, a: 1.0 };
 pub(crate) const GUI_RESET_COLOR: Color = Color { r: 0.5, g: 0.5, b: 0.5, a: 1.0 };
+pub(crate) const GUI_WARNING_COLOR: Color = Color { r: 0.88, g: 0.04, b: 0.0, a: 1.0 };
+pub(crate) const GUI_WARNING_FONT: f32 = 26.0;
 
 // ── GUI slider step ──
 pub(crate) const GUI_SLIDER_STEP_LINEAR: f32 = 0.01;

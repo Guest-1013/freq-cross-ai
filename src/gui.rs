@@ -22,8 +22,8 @@ use crate::consts::{
     BPF_WET_DEFAULT, BPF_WET_MIN, BPF_WET_MAX,
     WET_DEFAULT, WET_MIN, WET_MAX,
     GUI_BG,
-    GUI_FONT_TITLE, GUI_FONT_SUBTITLE,
-    GUI_TITLE_COLOR, GUI_SUBTITLE_COLOR,
+    GUI_FONT_TITLE, GUI_FONT_SUBTITLE, GUI_WARNING_FONT,
+    GUI_TITLE_COLOR, GUI_SUBTITLE_COLOR, GUI_WARNING_COLOR,
     GUI_SPACING_SM, GUI_SPACING_MD, GUI_SPACING_LG, GUI_PADDING,
 };
 
@@ -52,7 +52,6 @@ pub(crate) struct FreqCrossGui {
     params: Arc<FreqCrossParams>,
     nice_ctx: NiceGuiContext,
     param_values: ParamValues,
-    polled_once: bool,
 }
 
 impl FreqCrossGui {
@@ -71,91 +70,88 @@ impl FreqCrossGui {
             },
             params,
             nice_ctx,
-            polled_once: false,
         }
     }
 
     pub(crate) fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Poll => {
-                if !self.polled_once {
-                    self.polled_once = true;
-                    let p = &self.params;
-                    self.param_values = ParamValues {
-                        main_freq:   freq_to_norm_bipolar(p.main_freq.value(), MAIN_FREQ_MAX),
-                        offset_freq: freq_to_norm_bipolar(p.offset_freq.value(), OFFSET_FREQ_MAX),
-                        feedback:    p.feedback.value(),
-                        feedback_delay: p.feedback_delay.value(),
-                        wet:         p.wet.value(),
-                        crossover:   p.crossover.value(),
-                        bp_freq:     freq_to_norm_unipolar(p.bp_freq.value(), BPF_FREQ_MIN, BPF_FREQ_MAX),
-                        bp_q:        p.bp_q.value(),
-                        bp_wet:      p.bp_wet.value(),
-                    };
-                }
+                const SYNC_EPSILON: f32 = 0.0005;
+                let p = &self.params;
+
+                let v = freq_to_norm_bipolar(p.main_freq.value(), MAIN_FREQ_MAX);
+                if (v - self.param_values.main_freq).abs() > SYNC_EPSILON { self.param_values.main_freq = v; }
+                let v = freq_to_norm_bipolar(p.offset_freq.value(), OFFSET_FREQ_MAX);
+                if (v - self.param_values.offset_freq).abs() > SYNC_EPSILON { self.param_values.offset_freq = v; }
+                let v = p.feedback.value();
+                if (v - self.param_values.feedback).abs() > SYNC_EPSILON { self.param_values.feedback = v; }
+                let v = p.feedback_delay.value();
+                if (v - self.param_values.feedback_delay).abs() > SYNC_EPSILON { self.param_values.feedback_delay = v; }
+                let v = p.wet.value();
+                if (v - self.param_values.wet).abs() > SYNC_EPSILON { self.param_values.wet = v; }
+                let v = p.crossover.value();
+                if (v - self.param_values.crossover).abs() > SYNC_EPSILON { self.param_values.crossover = v; }
+                let v = freq_to_norm_unipolar(p.bp_freq.value(), BPF_FREQ_MIN, BPF_FREQ_MAX);
+                if (v - self.param_values.bp_freq).abs() > SYNC_EPSILON { self.param_values.bp_freq = v; }
+                let v = p.bp_q.value();
+                if (v - self.param_values.bp_q).abs() > SYNC_EPSILON { self.param_values.bp_q = v; }
+                let v = p.bp_wet.value();
+                if (v - self.param_values.bp_wet).abs() > SYNC_EPSILON { self.param_values.bp_wet = v; }
+
                 Task::none()
             }
             Message::SetMainFreq(v) => {
-                let norm = freq_to_norm_bipolar(v, MAIN_FREQ_MAX);
-                self.param_values.main_freq = norm;
-                self.set_float_param(&self.params.main_freq, norm);
+                self.param_values.main_freq = freq_to_norm_bipolar(v, MAIN_FREQ_MAX);
+                self.set_param_value(&self.params.main_freq, v);
                 Task::none()
             }
             Message::SetOffsetFreq(v) => {
-                let norm = freq_to_norm_bipolar(v, OFFSET_FREQ_MAX);
-                self.param_values.offset_freq = norm;
-                self.set_float_param(&self.params.offset_freq, norm);
+                self.param_values.offset_freq = freq_to_norm_bipolar(v, OFFSET_FREQ_MAX);
+                self.set_param_value(&self.params.offset_freq, v);
                 Task::none()
             }
             Message::SetFeedback(v) => {
                 self.param_values.feedback = v;
-                let norm = (v - FEEDBACK_MIN) / (FEEDBACK_MAX - FEEDBACK_MIN);
-                self.set_float_param(&self.params.feedback, norm);
+                self.set_param_value(&self.params.feedback, v);
                 Task::none()
             }
             Message::SetFeedbackDelay(v) => {
                 self.param_values.feedback_delay = v;
-                let norm = (v - FEEDBACK_DELAY_MIN) / (FEEDBACK_DELAY_MAX - FEEDBACK_DELAY_MIN);
-                self.set_float_param(&self.params.feedback_delay, norm);
+                self.set_param_value(&self.params.feedback_delay, v);
                 Task::none()
             }
             Message::SetWet(v) => {
                 self.param_values.wet = v;
-                let norm = (v - WET_MIN) / (WET_MAX - WET_MIN);
-                self.set_float_param(&self.params.wet, norm);
+                self.set_param_value(&self.params.wet, v);
                 Task::none()
             }
             Message::SetCrossover(v) => {
                 self.param_values.crossover = v;
-                let norm = (v - CROSSOVER_MIN) / (CROSSOVER_MAX - CROSSOVER_MIN);
-                self.set_float_param(&self.params.crossover, norm);
+                self.set_param_value(&self.params.crossover, v);
                 Task::none()
             }
             Message::SetBpFreq(v) => {
-                let norm = freq_to_norm_unipolar(v, BPF_FREQ_MIN, BPF_FREQ_MAX);
-                self.param_values.bp_freq = norm;
-                self.set_float_param(&self.params.bp_freq, norm);
+                self.param_values.bp_freq = freq_to_norm_unipolar(v, BPF_FREQ_MIN, BPF_FREQ_MAX);
+                self.set_param_value(&self.params.bp_freq, v);
                 Task::none()
             }
             Message::SetBpQ(v) => {
                 self.param_values.bp_q = v;
-                let norm = (v - BPF_Q_MIN) / (BPF_Q_MAX - BPF_Q_MIN);
-                self.set_float_param(&self.params.bp_q, norm);
+                self.set_param_value(&self.params.bp_q, v);
                 Task::none()
             }
             Message::SetBpWet(v) => {
                 self.param_values.bp_wet = v;
-                let norm = (v - BPF_WET_MIN) / (BPF_WET_MAX - BPF_WET_MIN);
-                self.set_float_param(&self.params.bp_wet, norm);
+                self.set_param_value(&self.params.bp_wet, v);
                 Task::none()
             }
         }
     }
 
-    fn set_float_param(&self, param: &nice_plug::prelude::FloatParam, norm: f32) {
+    fn set_param_value(&self, param: &nice_plug::prelude::FloatParam, value: f32) {
         let setter = self.nice_ctx.param_setter();
         setter.begin_set_parameter(param);
-        setter.set_parameter_normalized(param, norm.clamp(0.0, 1.0));
+        setter.set_parameter(param, value);
         setter.end_set_parameter(param);
     }
 
@@ -207,10 +203,13 @@ impl FreqCrossGui {
 
         let body = column![group_freq, group_fb, group_bpf, group_out].spacing(GUI_SPACING_LG);
 
-        let content = column![header, body, subtitle]
+        let warning = text("WARNING: ALWAYS ADD A LIMITER WHEN USING A FEEDBACK EFFECT!!!")
+            .size(GUI_WARNING_FONT)
+            .color(GUI_WARNING_COLOR);
+
+        let content = column![header, body, subtitle, warning]
             .spacing(GUI_SPACING_LG)
             .width(Length::Fill);
-
         container(content)
             .padding(GUI_PADDING)
             .width(Length::Fill)
