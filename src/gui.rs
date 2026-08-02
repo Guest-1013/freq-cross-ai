@@ -170,44 +170,44 @@ impl FreqCrossGui {
             .size(GUI_FONT_SUBTITLE)
             .color(GUI_SUBTITLE_COLOR);
 
-        let header = column![title, subtitle].spacing(GUI_SPACING_SM);
+        let header = column![title].spacing(GUI_SPACING_SM);
 
         // ── Group: Frequency Shift ──
         let group_freq = column![
-            section_title("Frequency Shift"),
-            freq_slider_bipolar("Main Freq", pv.main_freq, MAIN_FREQ_MAX, "Hz", Message::SetMainFreq, Message::SetMainFreq(MAIN_FREQ_DEFAULT)),
-            freq_slider_bipolar("Offset Freq", pv.offset_freq, OFFSET_FREQ_MAX, "Hz", Message::SetOffsetFreq, Message::SetOffsetFreq(OFFSET_FREQ_DEFAULT)),
+            section_title("frequency shift"),
+            freq_slider_bipolar("main freq", pv.main_freq, MAIN_FREQ_MAX, "Hz", Message::SetMainFreq, Message::SetMainFreq(MAIN_FREQ_DEFAULT)),
+            freq_slider_bipolar("offset freq", pv.offset_freq, OFFSET_FREQ_MAX, "Hz", Message::SetOffsetFreq, Message::SetOffsetFreq(OFFSET_FREQ_DEFAULT)),
         ]
         .spacing(GUI_SPACING_MD);
 
         // ── Group: Feedback ──
         let group_fb = column![
-            section_title("Feedback"),
-            param_slider("Feedback", pv.feedback, FEEDBACK_MIN, FEEDBACK_MAX, "", Message::SetFeedback, Message::SetFeedback(FEEDBACK_DEFAULT)),
-            param_slider("FB Delay", pv.feedback_delay, FEEDBACK_DELAY_MIN, FEEDBACK_DELAY_MAX, "ms", Message::SetFeedbackDelay, Message::SetFeedbackDelay(FEEDBACK_DELAY_DEFAULT)),
-            param_slider("Crossover", pv.crossover, CROSSOVER_MIN, CROSSOVER_MAX, "", Message::SetCrossover, Message::SetCrossover(CROSSOVER_DEFAULT)),
+            section_title("feedback"),
+            param_slider("feedback", pv.feedback, FEEDBACK_MIN, FEEDBACK_MAX, "", Message::SetFeedback, Message::SetFeedback(FEEDBACK_DEFAULT)),
+            param_slider("FB delay", pv.feedback_delay, FEEDBACK_DELAY_MIN, FEEDBACK_DELAY_MAX, "ms", Message::SetFeedbackDelay, Message::SetFeedbackDelay(FEEDBACK_DELAY_DEFAULT)),
+            param_slider("crossover", pv.crossover, CROSSOVER_MIN, CROSSOVER_MAX, "", Message::SetCrossover, Message::SetCrossover(CROSSOVER_DEFAULT)),
         ]
         .spacing(GUI_SPACING_MD);
 
         // ── Group: BPF ──
         let group_bpf = column![
-            section_title("Bandpass Filter"),
-            freq_slider_unipolar("BPF Freq", pv.bp_freq, BPF_FREQ_MIN, BPF_FREQ_MAX, "Hz", Message::SetBpFreq, Message::SetBpFreq(BPF_FREQ_DEFAULT)),
+            section_title("bandpass filter"),
+            freq_slider_unipolar("BPF freq", pv.bp_freq, BPF_FREQ_MIN, BPF_FREQ_MAX, "Hz", Message::SetBpFreq, Message::SetBpFreq(BPF_FREQ_DEFAULT)),
             param_slider("BPF Q", pv.bp_q, BPF_Q_MIN, BPF_Q_MAX, "", Message::SetBpQ, Message::SetBpQ(BPF_Q_DEFAULT)),
-            param_slider("BPF Wet", pv.bp_wet, BPF_WET_MIN, BPF_WET_MAX, "", Message::SetBpWet, Message::SetBpWet(BPF_WET_DEFAULT)),
+            param_slider("BPF wet", pv.bp_wet, BPF_WET_MIN, BPF_WET_MAX, "", Message::SetBpWet, Message::SetBpWet(BPF_WET_DEFAULT)),
         ]
         .spacing(GUI_SPACING_MD);
 
         // ── Group: Output ──
         let group_out = column![
-            section_title("Output"),
-            param_slider("Wet", pv.wet, WET_MIN, WET_MAX, "", Message::SetWet, Message::SetWet(WET_DEFAULT)),
+            section_title("output"),
+            param_slider("wet", pv.wet, WET_MIN, WET_MAX, "", Message::SetWet, Message::SetWet(WET_DEFAULT)),
         ]
         .spacing(GUI_SPACING_MD);
 
         let body = column![group_freq, group_fb, group_bpf, group_out].spacing(GUI_SPACING_LG);
 
-        let content = column![header, body]
+        let content = column![header, body, subtitle]
             .spacing(GUI_SPACING_LG)
             .width(Length::Fill);
 
